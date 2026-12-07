@@ -306,8 +306,9 @@ exports.handler = async function (event) {
         }
       ],
       automatic_tax: { enabled: useTax },
+      // The ship-to address lives on the customer record (Stripe Tax won't
+      // accept payment_intent_data.shipping alongside automatic tax).
       payment_intent_data: {
-        shipping: { name: address.name, phone: address.phone || undefined, address: stripeAddress },
         metadata: meta,
         description: "crooklives.com order"
       },

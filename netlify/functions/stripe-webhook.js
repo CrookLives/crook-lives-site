@@ -60,7 +60,12 @@ async function placePrintifyOrder(stripe, session, clothing) {
   const shopId = process.env.PRINTIFY_SHOP_ID;
 
   const pi = await stripe.paymentIntents.retrieve(session.payment_intent);
-  const ship = pi.shipping || {};
+  let ship = pi.shipping || null;
+  if (!ship && session.customer) {
+    const customer = await stripe.customers.retrieve(session.customer);
+    ship = customer.shipping || null;
+  }
+  ship = ship || (session.collected_information && session.collected_information.shipping_details) || {};
   const addr = ship.address || {};
   const name = splitName(ship.name || (session.customer_details || {}).name);
   const details = session.customer_details || {};
