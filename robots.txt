@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /post-template.html
+Disallow: /cart
+Disallow: /order-success
+Disallow: /scripts/
 
 Sitemap: https://crooklives.com/sitemap.xml

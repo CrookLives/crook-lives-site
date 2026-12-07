@@ -95,16 +95,19 @@
   .coupon button{ font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.08em; font-size:0.75rem; background:var(--ink); color:var(--paper); border:none; padding:10px 18px; border-radius:2px; cursor:pointer; }
   .fine{ margin-top:44px; padding-top:20px; border-top:2px dashed var(--ink); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; }
 </style>
+<link rel="stylesheet" href="/css/store.css">
+<script src="/js/store-settings.js"></script>
+<script src="/js/store.js" defer></script>
 </head>
 <body>
 
 <header class="site">
   <div class="nav-inner">
     <a class='brand' href='/'>CROOK <em>LIVES</em></a>
-    <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
     <nav class="links">
       <a href='/'>Home</a>
       <a class='active' href='/shop'>Shop</a>
+      <a href='/art'>Art</a>
       <a href='/gallery'>Gallery</a>
       <a href='/friends'>Friends</a>
       <a href='/graffiti'>Graffiti</a>
@@ -112,14 +115,20 @@
       <a href='/blog'>Blog</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="nav-tools">
+      <a class="cart-link" href="/cart" aria-label="Cart">Cart <span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    </div>
   </div>
 </header>
+<div class="ship-banner" data-ship-banner>Flat <strong>$7</strong> shipping on clothing &nbsp;·&nbsp; <strong>Free</strong> on orders $125+ &nbsp;·&nbsp; US only</div>
 
 <section class="page-hero">
   <div class="wrap">
     <span class="stamp-label">Full catalog</span>
     <h1>Shop</h1>
-    <p>Every piece here is in stock now. Tap an item to check out securely through Printify.</p>
+    <p>Every piece here is in stock now. Pick your size and color, add it to your cart, and check out securely right here.</p>
+    <p class="ship-note" style="max-width:560px;">Clothing ships for a flat <strong>$7</strong> — <strong>free</strong> when your clothing order hits $125. Made to order and shipped within the US. Looking for original paintings? <a href="/art" style="border-bottom:1.5px solid var(--ink);">See the Art page →</a></p>
   </div>
 </section>
 
@@ -325,37 +334,36 @@
 </section>
 
 <script>
+  // Live refresh: re-draws the grid from Printify in case anything changed
+  // since the last site build. Cards link to each product's own page.
   async function loadPrintifyProducts() {
     const grid = document.getElementById('live-products-grid');
-    const label = document.getElementById('live-products-label');
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function priceText(p) {
+      if (p.priceMin == null) return '';
+      var lo = '$' + (p.priceMin / 100).toFixed(2);
+      return p.priceMax && p.priceMax !== p.priceMin ? 'From ' + lo : lo;
+    }
     try {
       const res = await fetch('/.netlify/functions/get-products');
       if (!res.ok) throw new Error('Function returned ' + res.status);
       const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      if (!data.products || !data.products.length) {
-        grid.innerHTML = '<p style="grid-column:1/-1;">New drops loading soon — check back shortly.</p>';
-        return;
-      }
-
-      label.textContent = 'Side A — In Stock Now';
+      if (data.error || !data.products || !data.products.length) return; // keep the built cards
       grid.innerHTML = '';
       data.products.forEach(function (p) {
         const card = document.createElement('div');
         card.className = 'record';
         card.innerHTML =
-          '<div class="sleeve">' +
-            (p.image ? '<img src="' + p.image + '" alt="' + p.title.replace(/"/g, '&quot;') + '" style="width:100%;height:100%;object-fit:cover;">' : '') +
-          '</div>' +
+          '<a class="card-link" href="' + esc(p.url) + '" aria-label="' + esc(p.title) + '"></a>' +
+          '<div class="sleeve">' + (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" style="width:100%;height:100%;object-fit:cover;">' : '') + '</div>' +
           '<p class="cat">In Stock</p>' +
-          '<h3>' + p.title + '</h3>' +
-          '<p class="price">' + (p.price ? '$' + p.price : '') + '</p>' +
-          '<a class="buy" href="https://crook-lives.printify.me/products" target="_blank" rel="noopener">Buy Now →</a>';
+          '<h3>' + esc(p.title) + '</h3>' +
+          '<p class="price">' + priceText(p) + '</p>' +
+          '<a class="buy" href="' + esc(p.url) + '">Choose size →</a>';
         grid.appendChild(card);
       });
     } catch (err) {
-      console.warn('Could not load live Printify products:', err);
-      grid.innerHTML = '<p style="grid-column:1/-1;">The shop is taking a moment to load — refresh in a bit, or check back soon.</p>';
+      console.warn('Could not refresh live Printify products:', err);
     }
   }
   loadPrintifyProducts();
@@ -389,7 +397,7 @@
     </div>
     <div class="fine">
       <span>© 2026 Crook Lives — All Rights Reserved.</span>
-      <span><a href='/privacy' style='border-bottom:1.5px solid var(--ink);'>Privacy Policy</a> &nbsp;·&nbsp; <a href='/terms' style='border-bottom:1.5px solid var(--ink);'>Terms and Conditions</a></span>
+      <span><a href='/privacy' style='border-bottom:1.5px solid var(--ink);'>Privacy Policy</a> &nbsp;·&nbsp; <a href='/terms' style='border-bottom:1.5px solid var(--ink);'>Terms and Conditions</a> &nbsp;·&nbsp; <a href='/returns' style='border-bottom:1.5px solid var(--ink);'>Returns</a></span>
     </div>
   </div>
 </footer>

@@ -1,0 +1,144 @@
+{
+  "_readme": "Size charts shown on product pages. The build matches each Printify product to a chart by the blank's brand + model (from Printify's catalog). To force a chart for a product, add its Printify product ID under 'overrides'. Measurements are garment measurements in inches, laid flat.",
+  "charts": {
+    "gildan-5000": {
+      "label": "Gildan 5000 Heavy Cotton Tee \u2014 classic unisex fit",
+      "match": {
+        "brand": "Gildan",
+        "model": "5000"
+      },
+      "columns": [
+        "Width (chest, laid flat)",
+        "Length (shoulder to hem)"
+      ],
+      "rows": {
+        "S": [
+          18,
+          28
+        ],
+        "M": [
+          20,
+          29
+        ],
+        "L": [
+          22,
+          30
+        ],
+        "XL": [
+          24,
+          31
+        ],
+        "2XL": [
+          26,
+          32
+        ],
+        "3XL": [
+          28,
+          33
+        ],
+        "4XL": [
+          30,
+          34
+        ],
+        "5XL": [
+          32,
+          35
+        ]
+      },
+      "tolerance": "1.5"
+    },
+    "gildan-18500": {
+      "label": "Gildan 18500 Heavy Blend Hoodie \u2014 classic unisex fit",
+      "match": {
+        "brand": "Gildan",
+        "model": "18500"
+      },
+      "columns": [
+        "Width (chest, laid flat)",
+        "Length (shoulder to hem)"
+      ],
+      "rows": {
+        "S": [
+          20,
+          27
+        ],
+        "M": [
+          22,
+          28
+        ],
+        "L": [
+          24,
+          29
+        ],
+        "XL": [
+          26,
+          30
+        ],
+        "2XL": [
+          28,
+          31
+        ],
+        "3XL": [
+          30,
+          32
+        ],
+        "4XL": [
+          32,
+          33
+        ],
+        "5XL": [
+          34,
+          34
+        ]
+      },
+      "tolerance": "1"
+    },
+    "gildan-sf500": {
+      "label": "Gildan SF500 Softstyle Midweight Hoodie \u2014 classic unisex fit",
+      "match": {
+        "brand": "Gildan",
+        "model": "SF500"
+      },
+      "columns": [
+        "Width (chest, laid flat)",
+        "Length (shoulder to hem)"
+      ],
+      "rows": {
+        "S": [
+          20,
+          28
+        ],
+        "M": [
+          22,
+          29
+        ],
+        "L": [
+          24,
+          30
+        ],
+        "XL": [
+          26,
+          31
+        ],
+        "2XL": [
+          28,
+          32
+        ],
+        "3XL": [
+          30,
+          33
+        ],
+        "4XL": [
+          32,
+          34
+        ],
+        "5XL": [
+          34,
+          35
+        ]
+      },
+      "tolerance": "1"
+    }
+  },
+  "overrides": {}
+}

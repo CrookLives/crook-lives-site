@@ -199,16 +199,19 @@
   .coupon button{ font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.08em; font-size:0.75rem; background:var(--ink); color:var(--paper); border:none; padding:10px 18px; border-radius:2px; cursor:pointer; }
   .fine{ margin-top:44px; padding-top:20px; border-top:2px dashed var(--ink); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; }
 </style>
+<link rel="stylesheet" href="/css/store.css">
+<script src="/js/store-settings.js"></script>
+<script src="/js/store.js" defer></script>
 </head>
 <body>
 
 <header class="site">
   <div class="nav-inner">
     <a class='brand' href='/'>CROOK <em>LIVES</em></a>
-    <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
     <nav class="links">
       <a href='/'>Home</a>
       <a href='/shop'>Shop</a>
+      <a href='/art'>Art</a>
       <a href='/gallery'>Gallery</a>
       <a href='/friends'>Friends</a>
       <a href='/graffiti'>Graffiti</a>
@@ -216,8 +219,13 @@
       <a href='/blog'>Blog</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="nav-tools">
+      <a class="cart-link" href="/cart" aria-label="Cart">Cart <span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    </div>
   </div>
 </header>
+<div class="ship-banner" data-ship-banner>Flat <strong>$7</strong> shipping on clothing &nbsp;·&nbsp; <strong>Free</strong> on orders $125+ &nbsp;·&nbsp; US only</div>
 
 <section class="hero" id="top">
   <div class="wrap">
@@ -280,7 +288,7 @@
     <div class="section-head">
       <span class="stamp-label">SZN.01</span>
       <h2 style="margin-top:14px;">Featured Drop</h2>
-      <p>A few things from what's in stock right now. Tap a track to check it out.</p>
+      <p>A few things from what's in stock right now. Tap a track to pick your size.</p>
     </div>
     <div class="side-label">Side A</div>
     <div id="featured-tracklist">
@@ -332,44 +340,36 @@
       </div>
 <!-- DROP:END -->
     </div>
+    <p class="ship-note" style="max-width:560px;">Flat <strong>$7</strong> shipping on clothing — <strong>free</strong> on clothing orders $125+.</p>
     <p style="margin-top:24px;"><a class='stamp-label' href='/shop' style='text-decoration:none;'>See the full shop →</a></p>
   </div>
 </section>
 
 <script>
+  // Live refresh of the featured list (the build already bakes it in).
   async function loadFeaturedDrop() {
     const list = document.getElementById('featured-tracklist');
     const idxLabels = ['A1', 'A2', 'A3', 'A4', 'A5'];
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     try {
       const res = await fetch('/.netlify/functions/get-products');
       if (!res.ok) throw new Error('Function returned ' + res.status);
       const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      if (!data.products || !data.products.length) {
-        list.innerHTML = '<p>New drops loading soon — check back shortly.</p>';
-        return;
-      }
-
-      const featured = data.products.slice(0, 3);
+      if (data.error || !data.products || !data.products.length) return;
       list.innerHTML = '';
-      featured.forEach(function (p, i) {
+      data.products.slice(0, 5).forEach(function (p, i) {
         const row = document.createElement('div');
         row.className = 'track';
+        var price = p.priceMin != null ? ((p.priceMax !== p.priceMin ? 'From $' : '$') + (p.priceMin / 100).toFixed(2)) : '';
         row.innerHTML =
-          '<div class="thumb">' +
-            (p.image ? '<img src="' + p.image + '" alt="' + p.title.replace(/"/g, '&quot;') + '">' : '') +
-          '</div>' +
-          '<span class="idx">' + (idxLabels[i] || (i + 1)) + '</span>' +
-          '<div>' +
-            '<h3>' + p.title + '</h3>' +
-            '<p>' + (p.price ? 'In stock now — $' + p.price : 'In stock now') + '</p>' +
-          '</div>' +
-          '<a class="play" href="https://crook-lives.printify.me/products" target="_blank" rel="noopener" aria-label="Buy ' + p.title.replace(/"/g, '&quot;') + '"><svg viewBox="0 0 24 24" fill="var(--ink)"><path d="M8 5v14l11-7z"/></svg></a>';
+          '<div class="thumb">' + (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.title) + '">' : '') + '</div>' +
+          '<span class="idx">' + idxLabels[i] + '</span>' +
+          '<div><h3><a href="' + esc(p.url) + '">' + esc(p.title) + '</a></h3><p>In stock now' + (price ? ' — ' + price : '') + '</p></div>' +
+          '<a class="play" href="' + esc(p.url) + '" aria-label="Shop ' + esc(p.title) + '"><svg viewBox="0 0 24 24" fill="var(--ink)"><path d="M8 5v14l11-7z"/></svg></a>';
         list.appendChild(row);
       });
     } catch (err) {
-      console.warn('Could not load featured drop:', err);
-      list.innerHTML = '<p>The shop is taking a moment to load — refresh in a bit, or check back soon.</p>';
+      console.warn('Could not refresh featured drop:', err);
     }
   }
   loadFeaturedDrop();
@@ -413,7 +413,7 @@
     </div>
     <div class="fine">
       <span>© 2026 Crook Lives — All Rights Reserved.</span>
-      <span><a href='/privacy' style='border-bottom:1.5px solid var(--ink);'>Privacy Policy</a> &nbsp;·&nbsp; <a href='/terms' style='border-bottom:1.5px solid var(--ink);'>Terms and Conditions</a></span>
+      <span><a href='/privacy' style='border-bottom:1.5px solid var(--ink);'>Privacy Policy</a> &nbsp;·&nbsp; <a href='/terms' style='border-bottom:1.5px solid var(--ink);'>Terms and Conditions</a> &nbsp;·&nbsp; <a href='/returns' style='border-bottom:1.5px solid var(--ink);'>Returns</a></span>
     </div>
   </div>
 </footer>

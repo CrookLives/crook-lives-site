@@ -76,16 +76,19 @@
   .photo-tile span{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; opacity:0.6; }
   .photo-tile .tape{ position:absolute; top:-12px; left:50%; margin-left:-32px; width:64px; height:22px; background:rgba(255,255,255,0.55); border:1px solid rgba(27,23,16,0.15); z-index:2; }
 </style>
+<link rel="stylesheet" href="/css/store.css">
+<script src="/js/store-settings.js"></script>
+<script src="/js/store.js" defer></script>
 </head>
 <body>
 
 <header class="site">
   <div class="nav-inner">
     <a class='brand' href='/'>CROOK <em>LIVES</em></a>
-    <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
     <nav class="links">
       <a href='/'>Home</a>
       <a href='/shop'>Shop</a>
+      <a href='/art'>Art</a>
       <a class='active' href='/gallery'>Gallery</a>
       <a href='/friends'>Friends</a>
       <a href='/graffiti'>Graffiti</a>
@@ -93,6 +96,10 @@
       <a href='/blog'>Blog</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="nav-tools">
+      <a class="cart-link" href="/cart" aria-label="Cart">Cart <span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    </div>
   </div>
 </header>
 
