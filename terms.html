@@ -64,22 +64,30 @@
   footer{ border-top:2px dashed var(--ink); padding:50px 0 40px; }
   .fine{ font-family:'IBM Plex Mono',monospace; font-size:0.72rem; }
 </style>
+<link rel="stylesheet" href="/css/store.css">
+<script src="/js/store-settings.js"></script>
+<script src="/js/store.js" defer></script>
 </head>
 <body>
 
 <header class="site">
   <div class="nav-inner">
-    <a class="brand" href="index.html">CROOK <em>LIVES</em></a>
-    <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    <a class='brand' href='/'>CROOK <em>LIVES</em></a>
     <nav class="links">
-      <a href="index.html">Home</a>
-      <a href="shop.html">Shop</a>
-      <a href="gallery.html">Gallery</a>
-      <a href="friends.html">Friends</a>
-      <a href="graffiti.html">Graffiti</a>
-      <a href="blog.html">Blog</a>
+      <a href='/'>Home</a>
+      <a href='/shop'>Shop</a>
+      <a href='/art'>Art</a>
+      <a href='/gallery'>Gallery</a>
+      <a href='/friends'>Friends</a>
+      <a href='/graffiti'>Graffiti</a>
+      <a href='/king-clyde-crook'>King Clyde Crook</a>
+      <a href='/blog'>Blog</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="nav-tools">
+      <a class="cart-link" href="/cart" aria-label="Cart">Cart <span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    </div>
   </div>
 </header>
 
@@ -87,7 +95,7 @@
   <div class="wrap">
     <span class="stamp-label">Legal</span>
     <h1>Terms and Conditions</h1>
-    <p class="meta">Last updated: July 2026</p>
+    <p class="meta">Last updated: December 2026</p>
   </div>
 </section>
 
@@ -104,7 +112,14 @@
       <p>All designs, logos, graphics, and content on the Site are the property of Crook Lives unless otherwise noted, and may not be reproduced, distributed, or used commercially without our written permission.</p>
 
       <h2>Products &amp; Purchases</h2>
-      <p>Products shown on the Site are currently fulfilled through Printify. When you complete a purchase, you'll be checking out on Printify's platform, and that transaction — including payment, shipping, and returns — is governed by Printify's own terms and policies, not these Terms.</p>
+      <p>Purchases on the Site are checked out on the Site and paid through Stripe, our payment processor. Prices are in US dollars, and sales tax is calculated at checkout based on your shipping address. We currently ship within the United States only.</p>
+      <p><strong>Clothing</strong> is printed to order by our production partner, Printify, and shipped directly to you. Clothing ships for a flat rate shown on the Site, and clothing shipping is free once your clothing subtotal reaches the amount shown on the Site.</p>
+      <p><strong>Original art</strong> is one of a kind and ships from us by UPS. Art shipping is calculated per piece from its packed size and weight and is shown before you pay; art does not count toward free clothing shipping. For pieces priced over $100, optional UPS shipping insurance for the piece's full value is offered at checkout. If you decline it, the piece ships with UPS's standard coverage of up to $100, and you accept the risk of loss or damage in transit beyond that amount.</p>
+      <p>A piece of art in a shopper's checkout is held for up to about 30 minutes. If an item becomes unavailable after you pay, we'll contact you and issue a full refund for that item.</p>
+      <h2>Returns</h2>
+      <p><strong>Clothing</strong> is made to order, so we don't accept returns or exchanges for the wrong size or color chosen at checkout, or a change of mind. If clothing arrives damaged, misprinted, defective, or isn't what you ordered, report it within 30 days of delivery with a photo of the problem and we'll send a free replacement; if the replacement also arrives with a problem, we'll refund that item. A package that hasn't arrived can be reported starting 10 days after its estimated delivery date and up to 30 days after that date. Full details and the request form are on our <a href="/returns">Returns page</a>.</p>
+      <p><strong>All sales of original art are final</strong> — no returns or exchanges. If an insured piece arrives damaged or is lost, we'll file the claim with UPS on your behalf.</p>
+      <p>For anything else about an order, email <a href="mailto:Karz@crooklives.com">Karz@crooklives.com</a>.</p>
 
       <h2>Third-Party Links</h2>
       <p>The Site links to external sites, including those featured on our Friends of Crook Lives and Other Graffiti Stuff pages. These links are provided for your convenience and interest. We don't control, endorse, or take responsibility for the content, products, or practices of any third-party site.</p>
@@ -124,7 +139,7 @@
       <h2>Contact Us</h2>
       <p>Questions about these Terms? Reach us at <a href="mailto:Karz@crooklives.com">Karz@crooklives.com</a>, or by mail at Hermitage, Pennsylvania, United States.</p>
 
-      <p style="margin-top:40px; font-size:0.85rem;"><em>This page is a general-purpose starting template and not a substitute for legal advice. If you're processing payments directly on the Site in the future (rather than through Printify), it's worth having this reviewed by an attorney to make sure it fits your exact setup.</em></p>
+      <p style="margin-top:40px; font-size:0.85rem;"><em>This page is a general-purpose starting template and not a substitute for legal advice. Because payments are now processed directly on the Site, it's worth having this reviewed by an attorney to make sure it fits your exact setup.</em></p>
 
     </div>
   </div>

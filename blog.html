@@ -76,16 +76,19 @@
   .coupon button{ font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.08em; font-size:0.75rem; background:var(--ink); color:var(--paper); border:none; padding:10px 18px; border-radius:2px; cursor:pointer; }
   .fine{ margin-top:44px; padding-top:20px; border-top:2px dashed var(--ink); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; }
 </style>
+<link rel="stylesheet" href="/css/store.css">
+<script src="/js/store-settings.js"></script>
+<script src="/js/store.js" defer></script>
 </head>
 <body>
 
 <header class="site">
   <div class="nav-inner">
     <a class='brand' href='/'>CROOK <em>LIVES</em></a>
-    <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
     <nav class="links">
       <a href='/'>Home</a>
       <a href='/shop'>Shop</a>
+      <a href='/art'>Art</a>
       <a href='/gallery'>Gallery</a>
       <a href='/friends'>Friends</a>
       <a href='/graffiti'>Graffiti</a>
@@ -93,6 +96,10 @@
       <a class='active' href='/blog'>Blog</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="nav-tools">
+      <a class="cart-link" href="/cart" aria-label="Cart">Cart <span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    </div>
   </div>
 </header>
 
@@ -189,7 +196,7 @@
     </div>
     <div class="fine">
       <span>© 2026 Crook Lives — All Rights Reserved.</span>
-      <span><a href='/privacy' style='border-bottom:1.5px solid var(--ink);'>Privacy Policy</a> &nbsp;·&nbsp; <a href='/terms' style='border-bottom:1.5px solid var(--ink);'>Terms and Conditions</a></span>
+      <span><a href='/privacy' style='border-bottom:1.5px solid var(--ink);'>Privacy Policy</a> &nbsp;·&nbsp; <a href='/terms' style='border-bottom:1.5px solid var(--ink);'>Terms and Conditions</a> &nbsp;·&nbsp; <a href='/returns' style='border-bottom:1.5px solid var(--ink);'>Returns</a></span>
     </div>
   </div>
 </footer>
