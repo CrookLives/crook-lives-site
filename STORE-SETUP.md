@@ -47,7 +47,7 @@ The /returns page sends requests through Netlify Forms — no extra account.
 
 ## 6. Size charts
 Every product page shows a size section, built from `scripts/size-charts.json`:
-- Products made on a **Gildan 5000 tee** or **Gildan 18500 hoodie** get the exact chart automatically (the build looks up each product's blank in Printify).
+- Products made on a **Gildan 5000 tee**, **Gildan 18500 hoodie** or **Gildan SF500 hoodie** get the exact chart automatically (the build looks up each product's blank in Printify).
 - Hats and other one-size items show "One size fits most".
 - Anything else shows a how-to-measure fit guide, and the Netlify build log lists it as "no exact size chart yet". Send Claude the blank's name (e.g. from the Printify product page) and its chart gets added.
 - To force a chart on one product, add `"<printify product id>": "gildan-5000"` under `overrides`.
