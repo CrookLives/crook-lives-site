@@ -40,6 +40,7 @@ function validateAddress(a = {}) {
   if (!addr.name || !addr.line1 || !addr.city) throw new UserError("Please fill in your name and full shipping address.");
   if (!US_STATES.has(addr.state)) throw new UserError("Please choose a US state — we ship within the United States only.");
   if (!/^\d{5}(-\d{4})?$/.test(addr.zip)) throw new UserError("Please enter a valid 5-digit ZIP code.");
+  if (addr.phone.replace(/\D/g, "").length < 10) throw new UserError("Please enter a phone number — the shipping carrier needs it for delivery problems.");
   return addr;
 }
 

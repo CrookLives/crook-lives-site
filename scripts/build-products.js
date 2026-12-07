@@ -336,7 +336,7 @@ function cartPageHtml() {
           <div class="field"><label for="f-state">State</label><select id="f-state" name="state" autocomplete="address-level1" required><option value=""></option>${states.map((s) => `<option>${s}</option>`).join("")}</select></div>
           <div class="field"><label for="f-zip">ZIP</label><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required></div>
         </div>
-        <div class="field"><label for="f-phone">Phone (optional, for delivery issues)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="f-phone">Phone (for delivery issues only)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
         <div class="form-error" id="checkout-error" role="alert"></div>
         <button class="btn block" id="checkout-btn" type="submit">Continue to secure checkout →</button>
         <p style="font-size:0.8rem;margin-top:10px;">Payment is handled by Stripe. Sales tax is calculated on the next screen. Clothing is made to order — see our <a href="/returns" style="border-bottom:1px solid var(--ink);">return policy</a>. Art is final sale.</p>

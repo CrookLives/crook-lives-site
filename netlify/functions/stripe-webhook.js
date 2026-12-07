@@ -80,7 +80,9 @@ async function placePrintifyOrder(stripe, session, clothing) {
       first_name: name.first,
       last_name: name.last,
       email: details.email || undefined,
-      phone: ship.phone || details.phone || undefined,
+      // Printify requires a phone. Older orders without one fall back to
+      // PRINTIFY_FALLBACK_PHONE (your business number), then a placeholder.
+      phone: ship.phone || details.phone || process.env.PRINTIFY_FALLBACK_PHONE || "0000000000",
       country: addr.country || "US",
       region: addr.state || "",
       address1: addr.line1 || "",
