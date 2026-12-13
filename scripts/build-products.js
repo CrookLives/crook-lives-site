@@ -477,6 +477,9 @@ async function main() {
   fs.rmSync(path.join(ROOT, "product"), { recursive: true, force: true });
   products.forEach((p) => write(`product/${p.slug}.html`, productPageHtml(p)));
   console.log(`build-products: wrote ${products.length} product page(s)`);
+  // The shop's live refresh only shows products that have a page in this build,
+  // so a product published since the last rebuild never links to a missing page.
+  write("js/built-products.js", `// Generated at build time.\nwindow.CL_BUILT_PRODUCT_IDS = ${JSON.stringify(products.map((p) => p.id))};\n`);
 
   let shopHtml = fs.readFileSync(path.join(ROOT, "shop.html"), "utf8");
   shopHtml = replaceBetweenMarkers(shopHtml, "<!-- PRODUCTS:START -->", "<!-- PRODUCTS:END -->", products.map(shopCardHtml).join("\n      "));

@@ -16,7 +16,7 @@ Netlify → Site configuration → Environment variables:
 | `UPS_CLIENT_ID` / `UPS_CLIENT_SECRET` | developer.ups.com → My Apps → create an app, add the **Rating** API |
 | `UPS_ACCOUNT_NUMBER` | your 6-character UPS shipper number |
 | `SHIP_FROM_ADDRESS`, `SHIP_FROM_CITY`, `SHIP_FROM_STATE`, `SHIP_FROM_ZIP` | where you drop paintings off from |
-| `NETLIFY_BUILD_HOOK` | Netlify → Build & deploy → Build hooks → add one (rebuilds the site after a painting sells) |
+| `NETLIFY_BUILD_HOOK` | Netlify → Build & deploy → Build hooks → add one. Used for the **daily midnight rebuild** (new Printify products go live overnight) and after a painting sells |
 | `SITE_URL` | optional — defaults to https://crooklives.com |
 
 Optional switches:

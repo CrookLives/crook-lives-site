@@ -2,3 +2,7 @@
   publish = "."
   functions = "netlify/functions"
   command = "node scripts/build-products.js"
+
+# Daily rebuild at midnight Eastern (05:00 UTC; 1 AM during daylight saving time).
+[functions."scheduled-rebuild"]
+  schedule = "0 5 * * *"

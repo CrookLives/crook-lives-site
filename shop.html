@@ -98,6 +98,7 @@
 <link rel="stylesheet" href="/css/store.css">
 <script src="/js/store-settings.js"></script>
 <script src="/js/store.js" defer></script>
+<script src="/js/built-products.js"></script>
 </head>
 <body>
 
@@ -349,6 +350,11 @@
       if (!res.ok) throw new Error('Function returned ' + res.status);
       const data = await res.json();
       if (data.error || !data.products || !data.products.length) return; // keep the built cards
+      if (Array.isArray(window.CL_BUILT_PRODUCT_IDS)) {
+        var built = window.CL_BUILT_PRODUCT_IDS;
+        data.products = data.products.filter(function (p) { return built.indexOf(p.id) !== -1; });
+        if (!data.products.length) return;
+      }
       grid.innerHTML = '';
       data.products.forEach(function (p) {
         const card = document.createElement('div');
