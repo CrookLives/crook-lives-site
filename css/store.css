@@ -163,3 +163,22 @@ nav.links{ gap:18px; }
 .shop-section-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; border-bottom:2px dashed var(--ink); padding-bottom:10px; margin-bottom:22px; }
 .shop-section-head h2{ font-size:clamp(1.8rem,4vw,2.6rem); margin:0; }
 .shop-section-head a{ font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; border-bottom:1.5px solid var(--ink); }
+
+/* ---------- art admin ---------- */
+.admin-grid{ display:grid; grid-template-columns:1.1fr 1fr; gap:36px; align-items:start; padding-bottom:60px; }
+@media (max-width:900px){ .admin-grid{ grid-template-columns:1fr; } }
+.field-row.four{ grid-template-columns:repeat(4,1fr); }
+@media (max-width:600px){ .field-row.four{ grid-template-columns:1fr 1fr; } .field-row.four .field:first-child{ grid-column:auto; } }
+.photo-previews{ display:flex; flex-wrap:wrap; gap:8px; margin:-4px 0 12px; }
+.photo-thumb{ position:relative; width:84px; height:84px; border:1.5px solid var(--ink); background:var(--paper); }
+.photo-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.photo-thumb button{ position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); cursor:pointer; line-height:1; color:var(--ink); }
+.photo-thumb .badge{ position:absolute; left:0; bottom:0; background:var(--ink); color:var(--paper); font-family:'IBM Plex Mono',monospace; font-size:0.6rem; padding:2px 5px; text-transform:uppercase; }
+.admin-piece{ display:grid; grid-template-columns:72px 1fr; gap:12px; padding:12px 0; border-bottom:1.5px solid var(--line); }
+.admin-piece .thumb{ width:72px; height:72px; border:1.5px solid var(--ink); background:var(--paper-dark); overflow:hidden; }
+.admin-piece .thumb img{ width:100%; height:100%; object-fit:cover; }
+.admin-piece h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-weight:700; font-size:1rem; margin:0 0 3px; }
+.admin-piece .variant{ font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--ink-soft); margin:0 0 8px; }
+.admin-actions{ display:flex; flex-wrap:wrap; gap:6px; }
+.admin-actions button{ font-family:'IBM Plex Mono',monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; border:1.5px solid var(--ink); background:transparent; padding:6px 10px; cursor:pointer; border-radius:2px; color:var(--ink); }
+.admin-actions button:hover{ background:var(--ink); color:var(--paper); }

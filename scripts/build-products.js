@@ -544,6 +544,73 @@ function returnsPageHtml() {
   });
 }
 
+
+// ---------------------------------------------------------------- art admin (private)
+
+function artAdminPageHtml() {
+  const content = `<section class="page-hero" style="padding-bottom:10px;">
+  <div class="wrap">
+    <span class="stamp-label">Private</span>
+    <h1>Art admin</h1>
+    <p>Add original pieces to the shop, and mark them sold when they sell in person.</p>
+  </div>
+</section>
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div id="gate" class="summary" style="max-width:420px;position:static;" hidden>
+      <form id="gate-form">
+        <div class="field"><label for="g-pw">Admin password</label><input id="g-pw" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="form-error" id="gate-error" role="alert"></div>
+        <button class="btn block" type="submit">Open</button>
+      </form>
+    </div>
+
+    <div id="admin-app" hidden>
+      <p class="ship-note" id="hook-note" hidden>Heads up: <strong>NETLIFY_BUILD_HOOK</strong> isn't set, so changes show up after the next deploy instead of right away.</p>
+      <div class="admin-grid">
+        <form id="piece-form" class="summary" style="position:static;">
+          <h2>Add a piece</h2>
+          <div class="field"><label for="p-photos">Photos (first one is the main image, up to 8)</label><input id="p-photos" type="file" accept="image/*" multiple></div>
+          <div class="photo-previews" id="photo-previews"></div>
+          <div class="field"><label for="p-title">Title</label><input id="p-title" name="title" required maxlength="120"></div>
+          <div class="field-row">
+            <div class="field"><label for="p-price">Price ($)</label><input id="p-price" name="price" type="number" min="1" step="0.01" required></div>
+            <div class="field"><label for="p-size">Size</label><input id="p-size" name="size" placeholder="24 x 18 in"></div>
+            <div class="field"><label for="p-year">Year</label><input id="p-year" name="year" placeholder="2026"></div>
+          </div>
+          <div class="field"><label for="p-medium">Medium</label><input id="p-medium" name="medium" placeholder="Acrylic + spray paint on canvas"></div>
+          <div class="field"><label for="p-desc">Description</label><textarea id="p-desc" name="description" rows="3" maxlength="1000" style="font-family:'Work Sans',sans-serif;font-size:1rem;background:var(--paper);border:1.5px solid var(--ink);border-radius:2px;padding:10px 12px;"></textarea></div>
+          <p class="opt-label" style="margin:14px 0 8px;">Packed for shipping <span>(the box, not the canvas — used for UPS rates)</span></p>
+          <div class="field-row four">
+            <div class="field"><label for="p-l">Length (in)</label><input id="p-l" name="shipLength" type="number" min="1" step="0.5" required></div>
+            <div class="field"><label for="p-w">Width (in)</label><input id="p-w" name="shipWidth" type="number" min="1" step="0.5" required></div>
+            <div class="field"><label for="p-h">Height (in)</label><input id="p-h" name="shipHeight" type="number" min="1" step="0.5" required></div>
+            <div class="field"><label for="p-lb">Weight (lb)</label><input id="p-lb" name="shipWeight" type="number" min="0.5" step="0.5" required></div>
+          </div>
+          <div class="form-error" id="piece-error" role="alert"></div>
+          <button class="btn block" id="piece-save" type="submit">Add to shop</button>
+          <p class="ship-note" id="piece-ok" hidden></p>
+        </form>
+        <div>
+          <h2 style="font-size:1.6rem;">Your pieces</h2>
+          <div id="piece-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>`;
+  return renderPage({
+    title: "Art admin | Crook Lives",
+    description: "Private.",
+    canonical: `${SITE}/art-admin`,
+    active: null,
+    banner: false,
+    content,
+    extraHead: `<meta name="robots" content="noindex, nofollow">`,
+    scripts: `<script src="/js/art-admin.js" defer></script>`
+  });
+}
+
 // ---------------------------------------------------------------- main
 
 async function main() {
@@ -552,6 +619,7 @@ async function main() {
   write("cart.html", cartPageHtml());
   write("order-success.html", successPageHtml());
   write("returns.html", returnsPageHtml());
+  write("art-admin.html", artAdminPageHtml());
 
   // Keep every page's shipping banner in sync with store-config.js.
   for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith(".html"))) {

@@ -2,8 +2,11 @@
   "name": "crook-lives-site",
   "private": true,
   "description": "crooklives.com — static site + Netlify functions for the Stripe store",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "stripe": "^23.2.0"
   }
 }

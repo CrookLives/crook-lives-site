@@ -18,6 +18,7 @@ Netlify → Site configuration → Environment variables:
 | `SHIP_FROM_ADDRESS`, `SHIP_FROM_CITY`, `SHIP_FROM_STATE`, `SHIP_FROM_ZIP` | where you drop paintings off from |
 | `NETLIFY_BUILD_HOOK` | Netlify → Build & deploy → Build hooks → add one. Used for the **daily midnight rebuild** (new Printify products go live overnight) and after a painting sells |
 | `SITE_URL` | optional — defaults to https://crooklives.com |
+| `ADMIN_PASSWORD` | a password you choose (8+ characters) for the private **/art-admin** page |
 
 Optional switches:
 - `UPS_CUSTOMER_CLASSIFICATION` — `04` (default) quotes UPS retail counter rates, the safe higher number for drop-off. Set `00` to quote your account's own rates.
@@ -59,7 +60,11 @@ Every product page shows a size section, built from `scripts/size-charts.json`:
 - To force a chart on one product, add `"<printify product id>": "gildan-5000"` under `overrides`.
 
 ## 7. Adding a painting
-Stripe → Product catalog → Add product: name, description, photos, one-time price. Then add **metadata**:
+**Easiest: go to crooklives.com/art-admin**, enter your admin password, fill in the form (photos, title, price, packed box size and weight) and click **Add to shop**. It shows up in about a minute. The same page has **Mark sold (cash sale)**, **Put back for sale** and **Hide from site** buttons for each piece.
+
+The page isn't linked anywhere on the site and search engines are told to skip it. Bookmark it on your phone.
+
+You can still do it by hand in Stripe → Product catalog → Add product: name, description, photos, one-time price. Then add **metadata**:
 
 | key | example | notes |
 |---|---|---|
