@@ -48,7 +48,7 @@
     var art = items.filter(function (i) { return i.kind === "a"; });
 
     if (!items.length) {
-      linesEl.innerHTML = '<div class="empty-cart"><p style="color:var(--ink);">Your cart is empty.</p><a class="btn" href="/shop">Shop clothing</a> &nbsp; <a class="btn secondary" href="/art">See the art</a></div>';
+      linesEl.innerHTML = '<div class="empty-cart"><p style="color:var(--ink);">Your cart is empty.</p><a class="btn" href="/shop">Go to the shop</a></div>';
       summaryEl.hidden = true;
       return;
     }
@@ -56,11 +56,11 @@
 
     var html = "";
     if (clothing.length) {
-      html += '<div class="cart-section-title">Clothing</div>' + clothing.map(lineHtml).join("");
+      html += '<div class="cart-section-title">Clothing &amp; Prints</div>' + clothing.map(lineHtml).join("");
     }
     if (art.length) {
       html += '<div class="cart-section-title" style="margin-top:28px;">Original Art</div>' + art.map(lineHtml).join("") +
-        '<p class="ship-note">Art ships by UPS. Shipping is <strong>calculated per piece</strong> from its packed size and weight — not its price — and is added at checkout. Art doesn\'t count toward free clothing shipping. <strong>All art sales are final.</strong></p>';
+        '<p class="ship-note">Art ships by UPS. Shipping is <strong>calculated per piece</strong> from its packed size and weight — not its price — and is added at checkout. Original art doesn\'t count toward the free-shipping total. <strong>All art sales are final.</strong></p>';
     }
     linesEl.innerHTML = html;
 
@@ -69,9 +69,9 @@
     var artSub = art.reduce(function (s, i) { return s + i.priceCents; }, 0);
     var clothingShip = Cart.clothingShipping();
     var rows = "";
-    if (clothing.length) rows += row("Clothing", money(clothingSub));
+    if (clothing.length) rows += row("Clothing & prints", money(clothingSub));
     if (art.length) rows += row("Art", money(artSub));
-    if (clothing.length) rows += row("Clothing shipping", clothingShip ? money(clothingShip) : "FREE");
+    if (clothing.length) rows += row("Shipping (flat rate)", clothingShip ? money(clothingShip) : "FREE");
     if (art.length) rows += row("Art shipping (UPS)", '<span class="muted">at checkout</span>');
     rows += row("Tax", '<span class="muted">at checkout</span>');
     var known = clothingSub + artSub + clothingShip;
@@ -82,7 +82,7 @@
       var pct = Math.min(100, (clothingSub / S.freeShippingCents) * 100);
       var left = S.freeShippingCents - clothingSub;
       meter = '<div class="free-meter"><div class="bar"><div class="fill" style="width:' + pct + '%"></div></div><p>' +
-        (left > 0 ? money(left) + " more in clothing for <strong>free shipping</strong>" : "You've got <strong>free clothing shipping</strong>") +
+        (left > 0 ? money(left) + " more in clothing &amp; prints for <strong>free shipping</strong>" : "You've got <strong>free shipping</strong> on clothing &amp; prints") +
         "</p></div>";
     }
     document.getElementById("summary-rows").innerHTML = rows;

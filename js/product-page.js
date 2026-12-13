@@ -76,7 +76,7 @@
       group.className = "opt-group";
       var chosen = o.values.find(function (v) { return v.id === selected[i]; });
       var chartLink = (o.type === "size" || /size/i.test(o.name)) && o.values.length > 1 && document.getElementById("size-chart")
-        ? ' <a class="size-link" href="#size-chart">Size chart</a>' : "";
+        ? ' <a class="size-link" href="#size-chart">' + (P.category === "print" ? "Print details" : "Size chart") + "</a>" : "";
       group.innerHTML = '<div class="opt-label">' + o.name.replace(/s$/i, "") + (chosen ? ": <span>" + chosen.title + "</span>" : "") + chartLink + "</div>";
       var wrap = document.createElement("div");
       wrap.className = "opt-values";

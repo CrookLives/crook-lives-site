@@ -6,7 +6,6 @@ const config = require("./store-config");
 const NAV = [
   ["/", "Home"],
   ["/shop", "Shop"],
-  ["/art", "Art"],
   ["/gallery", "Gallery"],
   ["/friends", "Friends"],
   ["/graffiti", "Graffiti"],
@@ -39,11 +38,24 @@ function dollars(cents) {
 }
 
 function shippingBannerText() {
-  return `Flat <strong>${dollars(config.CLOTHING_FLAT_SHIPPING_CENTS)}</strong> shipping on clothing &nbsp;·&nbsp; <strong>Free</strong> on orders ${dollars(config.CLOTHING_FREE_SHIPPING_CENTS)}+ &nbsp;·&nbsp; US only`;
+  return `Flat <strong>${dollars(config.CLOTHING_FLAT_SHIPPING_CENTS)}</strong> shipping on clothing &amp; prints &nbsp;·&nbsp; <strong>Free</strong> on orders ${dollars(config.CLOTHING_FREE_SHIPPING_CENTS)}+ &nbsp;·&nbsp; US only`;
 }
 
 function shippingBannerHtml() {
   return `<div class="ship-banner" data-ship-banner>${shippingBannerText()}</div>`;
+}
+
+// Section tabs shown at the top of every shop page.
+const SHOP_TABS = [
+  ["/shop", "All"],
+  ["/clothing", "Clothing"],
+  ["/prints", "Prints"],
+  ["/art", "Original Art"]
+];
+
+function shopTabsHtml(active) {
+  return `<nav class="shop-tabs" aria-label="Shop sections">${SHOP_TABS.map(([href, label]) =>
+    `<a href="${href}"${label === active ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
 }
 
 const HEAD_ASSETS = `<link rel="stylesheet" href="/css/store.css">
@@ -61,4 +73,4 @@ window.CL_SETTINGS = ${JSON.stringify({
 `;
 }
 
-module.exports = { NAV, headerHtml, shippingBannerHtml, shippingBannerText, HEAD_ASSETS, settingsJs, dollars };
+module.exports = { NAV, headerHtml, shopTabsHtml, shippingBannerHtml, shippingBannerText, HEAD_ASSETS, settingsJs, dollars };

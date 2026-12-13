@@ -153,3 +153,13 @@ nav.links{ gap:18px; }
 .size-table thead th{ background:var(--ink); color:var(--paper); font-weight:500; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; }
 .size-table tbody th{ background:var(--paper-dark); }
 .size-how{ font-size:0.85rem !important; color:var(--ink-soft) !important; }
+
+/* ---------- shop sections ---------- */
+.shop-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px; }
+.shop-tabs a{ font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; border:1.5px solid var(--ink); padding:7px 14px; border-radius:2px; background:var(--paper); color:var(--ink); }
+.shop-tabs a:hover{ background:var(--paper-dark); }
+.shop-tabs a[aria-current="page"]{ background:var(--ink); color:var(--paper); }
+.shop-section{ margin-bottom:56px; }
+.shop-section-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; border-bottom:2px dashed var(--ink); padding-bottom:10px; margin-bottom:22px; }
+.shop-section-head h2{ font-size:clamp(1.8rem,4vw,2.6rem); margin:0; }
+.shop-section-head a{ font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; border-bottom:1.5px solid var(--ink); }

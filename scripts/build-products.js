@@ -16,7 +16,7 @@
 const fs = require("fs");
 const path = require("path");
 const config = require("./lib/store-config");
-const { fetchProducts, fetchBlueprint } = require("./lib/printify");
+const { fetchProducts, fetchBlueprintCached, classifyBlueprint } = require("./lib/printify");
 const SIZE_CHARTS = require("./size-charts.json");
 const { fetchArt } = require("./lib/art");
 const layout = require("./lib/layout");
@@ -114,6 +114,7 @@ function productPageHtml(p) {
   const data = {
     id: p.id,
     title: p.title,
+    category: p.category,
     url: p.url,
     image: p.image,
     priceMin: p.priceMin,
@@ -140,7 +141,7 @@ function productPageHtml(p) {
   };
 
   const content = `<div class="wrap">
-  <p class="crumbs"><a href="/shop">Shop</a> &nbsp;/&nbsp; ${title}</p>
+  <p class="crumbs"><a href="/shop">Shop</a> &nbsp;/&nbsp; ${p.category === "print" ? '<a href="/prints">Prints</a>' : '<a href="/clothing">Clothing</a>'} &nbsp;/&nbsp; ${title}</p>
   <div class="product-wrap">
     <div>
       <div class="gallery-main"><img id="main-img" src="${escapeHtml(p.image || "")}" alt="${title}"></div>
@@ -155,8 +156,8 @@ function productPageHtml(p) {
         <div class="qty"><button type="button" id="qty-minus" aria-label="Less">−</button><input id="qty" type="number" min="1" max="${config.MAX_QTY_PER_ITEM}" value="1" aria-label="Quantity"><button type="button" id="qty-plus" aria-label="More">+</button></div>
       </div>
       <button class="btn block" id="add-btn" type="button" disabled>Choose a size</button>
-      <p class="ship-note"><strong>Flat ${flat} shipping</strong> on clothing · <strong>free</strong> when your clothing order hits ${free}. Printed to order and shipped within the US.</p>
-      <p style="font-size:0.85rem;">Made to order — no returns for size or change of mind, but damaged, misprinted or wrong items are replaced free. <a href="/returns" style="border-bottom:1.5px solid var(--ink);">Return policy →</a></p>
+      <p class="ship-note"><strong>Flat ${flat} shipping</strong> on clothing &amp; prints · <strong>free</strong> when your order hits ${free}. Printed to order and shipped within the US.</p>
+      <p style="font-size:0.85rem;">Made to order — no returns for ${p.category === "print" ? "a change of mind" : "size or change of mind"}, but damaged, misprinted or wrong items are replaced free. <a href="/returns" style="border-bottom:1.5px solid var(--ink);">Return policy →</a></p>
       ${sizeChartHtml(p)}
       <div class="product-desc">${p.description || ""}</div>
     </div>
@@ -166,7 +167,7 @@ function productPageHtml(p) {
 <noscript><p class="wrap">Turn on JavaScript to choose a size and check out.</p></noscript>`;
 
   return renderPage({
-    title: `${p.title} | Crook Lives`,
+    title: `${p.title} | Crook Lives ${p.category === "print" ? "Prints" : "Streetwear"}`,
     description: desc,
     canonical: `${SITE}${p.url}`,
     ogImage: p.image,
@@ -188,11 +189,11 @@ function sizeOption(p) {
 }
 
 // Picks a chart for each product: manual override → blank's brand/model → none.
-async function attachSizeCharts(products, token) {
+async function attachCatalogInfo(products, token) {
   const blueprints = {};
   const ids = [...new Set(products.map((p) => p.blueprintId).filter(Boolean))];
   await Promise.all(ids.map(async (id) => {
-    try { blueprints[id] = await fetchBlueprint({ token, blueprintId: id }); } catch (e) { blueprints[id] = null; }
+    blueprints[id] = await fetchBlueprintCached({ token, blueprintId: id });
   }));
   const missing = [];
   products.forEach((p) => {
@@ -209,6 +210,8 @@ async function attachSizeCharts(products, token) {
       });
     }
     p.blank = bp ? `${bp.brand || ""} ${bp.model || ""}`.trim() : "";
+    p.category = classifyBlueprint(bp, p.id);
+    if (p.category === "print") { p.sizeChart = null; return; }
     p.sizeChart = key ? { key, ...SIZE_CHARTS.charts[key], offered: values } : null;
     if (!p.sizeChart && !p.oneSize) missing.push(`${p.title} [${p.blank || "blueprint " + p.blueprintId}]`);
   });
@@ -219,6 +222,9 @@ async function attachSizeCharts(products, token) {
 }
 
 function sizeChartHtml(p) {
+  if (p.category === "print") {
+    return `<div class="size-chart" id="size-chart"><h3>Print details</h3><p>Sizes are the print's dimensions. Printed to order on archival-quality stock and shipped flat or rolled to protect it. Frame not included unless the size says framed.</p></div>`;
+  }
   if (p.oneSize) {
     return `<div class="size-chart" id="size-chart"><h3>Size &amp; fit</h3><p>One size fits most${/hat|cap|snapback|trucker/i.test(p.title) ? " — adjustable closure" : ""}.</p></div>`;
   }
@@ -240,6 +246,92 @@ function sizeChartHtml(p) {
         ${howTo}
         <p class="size-how">${escapeHtml(c.label)}. Measurements may vary by up to ${c.tolerance} in. Made to order, so pick carefully — we can't exchange for size.</p>
       </div>`;
+}
+
+
+// ---------------------------------------------------------------- shop sections
+
+const SECTIONS = {
+  clothing: {
+    tab: "Clothing", path: "/clothing", label: "Clothing",
+    title: "Clothing — Graffiti Streetwear Tees, Hoodies & Hats | Crook Lives",
+    description: "Crook Lives graffiti streetwear — tees, hoodies and hats, printed to order. Flat $7 shipping, free on orders $125+.",
+    blurb: "Tees, hoodies and hats — printed to order. Pick your size and color on each item.",
+    empty: "New clothing drops are on the way."
+  },
+  print: {
+    tab: "Prints", path: "/prints", label: "Prints",
+    title: "Art Prints of Original Drawings | Crook Lives",
+    description: "Prints of original Crook Lives drawings — graffiti and hip-hop art, printed to order. Flat $7 shipping, free on orders $125+.",
+    blurb: "Prints of original drawings, printed to order in multiple sizes.",
+    empty: "Prints of original drawings are coming soon."
+  }
+};
+
+function sectionOf(p) {
+  return p.category === "print" ? "print" : "clothing";
+}
+
+function artTeaserHtml(a) {
+  const title = escapeHtml(a.title);
+  return `<div class="record">
+        <a class="card-link" href="/art#${escapeHtml(a.slug)}" aria-label="${title}"></a>
+        <div class="sleeve">${a.image ? `<img src="${escapeHtml(a.image)}" alt="${title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">` : ""}</div>
+        <p class="cat">${a.sold ? "Sold" : "One of one"}</p>
+        <h3>${title}</h3>
+        <p class="price">${a.sold ? "Sold" : money(a.priceCents)}</p>
+        <a class="buy" href="/art#${escapeHtml(a.slug)}">${a.sold ? "View →" : "See the piece →"}</a>
+      </div>`;
+}
+
+function hubSectionHtml({ heading, href, linkLabel, cards, empty, count }) {
+  return `<div class="shop-section">
+      <div class="shop-section-head">
+        <h2>${heading}</h2>
+        ${count ? `<a href="${href}">${linkLabel} (${count}) →</a>` : ""}
+      </div>
+      ${cards.length ? `<div class="shop-grid">\n      ${cards.join("\n      ")}\n      </div>` : `<p class="art-empty" style="max-width:none;">${empty}</p>`}
+    </div>`;
+}
+
+function shopHubHtml(products, pieces) {
+  const clothing = products.filter((p) => sectionOf(p) === "clothing");
+  const prints = products.filter((p) => sectionOf(p) === "print");
+  const available = pieces.filter((a) => !a.sold);
+  const artShown = (available.length ? available : pieces).slice(0, 4);
+  return [
+    hubSectionHtml({ heading: "Clothing", href: "/clothing", linkLabel: "See all clothing", count: clothing.length, cards: clothing.slice(0, 4).map(shopCardHtml), empty: SECTIONS.clothing.empty }),
+    hubSectionHtml({ heading: "Prints", href: "/prints", linkLabel: "See all prints", count: prints.length, cards: prints.slice(0, 4).map(shopCardHtml), empty: SECTIONS.print.empty }),
+    hubSectionHtml({ heading: "Original Art", href: "/art", linkLabel: "See all original art", count: pieces.length, cards: artShown.map(artTeaserHtml), empty: "One-of-one paintings are on the way." })
+  ].join("\n    ");
+}
+
+function sectionPageHtml(key, products) {
+  const S = SECTIONS[key];
+  const items = products.filter((p) => sectionOf(p) === key);
+  const content = `<section class="page-hero">
+  <div class="wrap">
+    <span class="stamp-label">Shop</span>
+    <h1>${S.label}</h1>
+    ${layout.shopTabsHtml(S.tab)}
+    <p>${S.blurb}</p>
+    <p class="ship-note" style="max-width:560px;">Clothing &amp; prints ship for a flat <strong>${layout.dollars(config.CLOTHING_FLAT_SHIPPING_CENTS)}</strong> — <strong>free</strong> when your order hits ${layout.dollars(config.CLOTHING_FREE_SHIPPING_CENTS)}. Made to order and shipped within the US.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    ${items.length ? `<div class="shop-grid">\n      ${items.map(shopCardHtml).join("\n      ")}\n    </div>` : `<p class="art-empty">${S.empty} <a href="/shop" style="border-bottom:1.5px solid var(--ink);">Back to the shop</a></p>`}
+  </div>
+</section>`;
+  return renderPage({
+    title: S.title,
+    description: S.description,
+    canonical: `${SITE}${S.path}`,
+    ogImage: items[0] && items[0].image,
+    active: "Shop",
+    banner: true,
+    content
+  });
 }
 
 // ---------------------------------------------------------------- art
@@ -280,13 +372,14 @@ function artPageHtml(pieces) {
   <div class="wrap">
     <span class="stamp-label">One of ones</span>
     <h1>Original Art</h1>
+    ${layout.shopTabsHtml("Original Art")}
     <p>Paintings and originals by Crook Lives. Every piece is one of a kind — once it's gone, it's gone.</p>
     <div class="ship-note" style="max-width:640px;">
       <strong>How art shipping works:</strong> each piece ships by UPS, packed and dropped off by hand. Shipping is
       <strong>calculated per piece from its packed size and weight — not its price</strong> — so enter your ZIP for a quote,
       and the exact rate is added at checkout. Pieces over $${config.ART_INSURANCE_THRESHOLD_CENTS / 100} can add optional UPS shipping
       insurance for their full value; uninsured pieces over $${config.ART_INSURANCE_THRESHOLD_CENTS / 100} ship at the buyer's risk.
-      Art doesn't count toward free clothing shipping.<br><br>
+      Original art doesn't count toward the $125 free-shipping total.<br><br>
       <strong>All art sales are final</strong> — no returns or exchanges. <a href="/returns" style="border-bottom:1.5px solid var(--ink);">Details →</a>
     </div>
   </div>
@@ -302,7 +395,7 @@ function artPageHtml(pieces) {
     description: "One-of-one paintings and original art by Crook Lives — graffiti and hip-hop culture on canvas. Ships by UPS.",
     canonical: `${SITE}/art`,
     ogImage: pieces[0] && pieces[0].image,
-    active: "Art",
+    active: "Shop",
     banner: false,
     content,
     scripts: `<script src="/js/art-page.js" defer></script>`
@@ -339,7 +432,7 @@ function cartPageHtml() {
         <div class="field"><label for="f-phone">Phone (for delivery issues only)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
         <div class="form-error" id="checkout-error" role="alert"></div>
         <button class="btn block" id="checkout-btn" type="submit">Continue to secure checkout →</button>
-        <p style="font-size:0.8rem;margin-top:10px;">Payment is handled by Stripe. Sales tax is calculated on the next screen. Clothing is made to order — see our <a href="/returns" style="border-bottom:1px solid var(--ink);">return policy</a>. Art is final sale.</p>
+        <p style="font-size:0.8rem;margin-top:10px;">Payment is handled by Stripe. Sales tax is calculated on the next screen. Clothing &amp; prints are made to order — see our <a href="/returns" style="border-bottom:1px solid var(--ink);">return policy</a>. Art is final sale.</p>
       </form>
     </aside>
   </div>
@@ -363,7 +456,7 @@ function successPageHtml() {
     <h1>Thank you!</h1>
     <p>Your order is in. Stripe is emailing your receipt now.</p>
     <div class="ship-note" style="max-width:620px;">
-      <strong>Clothing</strong> is printed to order and usually ships within a few business days — you'll get tracking by email.<br>
+      <strong>Clothing &amp; prints</strong> are printed to order and usually ship within a few business days — you'll get tracking by email.<br>
       <strong>Art</strong> is packed by hand and dropped off at UPS — tracking follows by email once it's on its way.
     </div>
     <p>Questions? <a href="mailto:Karz@crooklives.com" style="border-bottom:1.5px solid var(--ink);">Karz@crooklives.com</a></p>
@@ -405,8 +498,8 @@ function returnsPageHtml() {
 <section style="padding-top:0;">
   <div class="wrap returns-grid">
     <div class="policy">
-      <h2>Clothing</h2>
-      <p><strong>What we fix — free.</strong> If your order arrives damaged, misprinted (faded or smudged print, print more than half an inch off, or printed in the wrong spot), has a manufacturing defect, or isn't what you ordered (wrong item, size or color), we'll make it right. Report it within <strong>${RETURNS.defectDays} days of delivery</strong> with a clear photo of the problem. You don't need to send anything back.</p>
+      <h2>Clothing &amp; Prints</h2>
+      <p><strong>What we fix — free.</strong> If your clothing or print arrives damaged, misprinted (faded or smudged print, print more than half an inch off, or printed in the wrong spot), has a manufacturing defect, or isn't what you ordered (wrong item, size or color), we'll make it right. Report it within <strong>${RETURNS.defectDays} days of delivery</strong> with a clear photo of the problem. You don't need to send anything back.</p>
       <p><strong>How we fix it.</strong> First we send you a <strong>free replacement</strong>. If the replacement also arrives with a problem, we <strong>refund</strong> that item in full.</p>
       <p><strong>Never arrived?</strong> Give it a little time first — you can report a missing package starting <strong>${RETURNS.lostWaitDays} days after the estimated delivery date</strong> in your shipping email, up to <strong>${RETURNS.lostWindowDays} days after</strong> that date. We'll send a replacement.</p>
       <p><strong>What we can't take back.</strong> Because each piece is made to order, we can't accept returns or exchanges for the wrong size or color chosen at checkout, or a change of mind. Check the size chart on each product page before you order.</p>
@@ -416,7 +509,7 @@ function returnsPageHtml() {
     </div>
 
     <form class="summary" id="return-form" name="return-request" method="POST" data-netlify="true" netlify-honeypot="company" enctype="multipart/form-data" action="/returns?sent=1">
-      <h2>Report a clothing problem</h2>
+      <h2>Report a problem with clothing or a print</h2>
       <input type="hidden" name="form-name" value="return-request">
       <p hidden><label>Leave this empty <input name="company"></label></p>
       <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" required autocomplete="name"></div>
@@ -473,17 +566,13 @@ async function main() {
   console.log(`build-products: fetched ${products.length} visible product(s) from Printify`);
   if (!products.length) throw new Error("Printify returned zero visible products");
 
-  await attachSizeCharts(products, process.env.PRINTIFY_API_TOKEN);
+  await attachCatalogInfo(products, process.env.PRINTIFY_API_TOKEN);
   fs.rmSync(path.join(ROOT, "product"), { recursive: true, force: true });
   products.forEach((p) => write(`product/${p.slug}.html`, productPageHtml(p)));
   console.log(`build-products: wrote ${products.length} product page(s)`);
   // The shop's live refresh only shows products that have a page in this build,
   // so a product published since the last rebuild never links to a missing page.
   write("js/built-products.js", `// Generated at build time.\nwindow.CL_BUILT_PRODUCT_IDS = ${JSON.stringify(products.map((p) => p.id))};\n`);
-
-  let shopHtml = fs.readFileSync(path.join(ROOT, "shop.html"), "utf8");
-  shopHtml = replaceBetweenMarkers(shopHtml, "<!-- PRODUCTS:START -->", "<!-- PRODUCTS:END -->", products.map(shopCardHtml).join("\n      "));
-  fs.writeFileSync(path.join(ROOT, "shop.html"), shopHtml);
 
   let indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   indexHtml = replaceBetweenMarkers(
@@ -493,7 +582,6 @@ async function main() {
     products.slice(0, 5).map((p, i) => dropTrackHtml(p, "A" + (i + 1))).join("\n      ")
   );
   fs.writeFileSync(path.join(ROOT, "index.html"), indexHtml);
-  console.log("build-products: shop.html + index.html updated");
 
   // --- Stripe art ---
   let pieces = [];
@@ -506,14 +594,23 @@ async function main() {
   }
   write("art.html", artPageHtml(pieces));
 
+  // --- Shop hub + section pages ---
+  write("clothing.html", sectionPageHtml("clothing", products));
+  write("prints.html", sectionPageHtml("print", products));
+  let shopHtml = fs.readFileSync(path.join(ROOT, "shop.html"), "utf8");
+  shopHtml = replaceBetweenMarkers(shopHtml, "<!-- SHOP:START -->", "<!-- SHOP:END -->", shopHubHtml(products, pieces));
+  fs.writeFileSync(path.join(ROOT, "shop.html"), shopHtml);
+  const counts = products.reduce((c, p) => ((c[sectionOf(p)] = (c[sectionOf(p)] || 0) + 1), c), {});
+  console.log(`build-products: shop sections — clothing ${counts.clothing || 0}, prints ${counts.print || 0}, original art ${pieces.length}`);
+
   // --- Sitemap ---
-  const urls = [`${SITE}/art`, `${SITE}/returns`, ...products.map((p) => `${SITE}${p.url}`)];
+  const urls = [`${SITE}/clothing`, `${SITE}/prints`, `${SITE}/art`, `${SITE}/returns`, ...products.map((p) => `${SITE}${p.url}`)];
   let sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
   sitemap = replaceBetweenMarkers(
     sitemap,
     "<!-- STORE:START -->",
     "<!-- STORE:END -->",
-    urls.map((u) => `  <url>\n    <loc>${escapeHtml(u)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${u.endsWith("/art") ? "0.8" : "0.7"}</priority>\n  </url>`).join("\n") + "\n  "
+    urls.map((u) => `  <url>\n    <loc>${escapeHtml(u)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${/\/(art|clothing|prints)$/.test(u) ? "0.8" : "0.7"}</priority>\n  </url>`).join("\n") + "\n  "
   );
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
   console.log("build-products: done");

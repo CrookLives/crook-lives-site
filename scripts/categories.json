@@ -1,0 +1,4 @@
+{
+  "_readme": "Force a Printify product into a shop section: \"<printify product id>\": \"clothing\" | \"print\" | \"other\". Normally the site works this out from the product's blank.",
+  "overrides": {}
+}

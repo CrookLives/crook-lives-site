@@ -20,6 +20,7 @@ module.exports = {
 
   // Stripe Tax product tax codes.
   TAX_CODE_CLOTHING: "txcd_30011000", // Clothing and footwear
+  TAX_CODE_GENERAL: "txcd_99999999", // General tangible goods (prints, everything else)
   TAX_CODE_SHIPPING: "txcd_92010001", // Shipping
 
   SITE_URL: (process.env.SITE_URL || process.env.URL || "https://crooklives.com").replace(/\/$/, "")

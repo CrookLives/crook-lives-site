@@ -169,6 +169,38 @@ async function fetchBlueprint({ token, blueprintId }) {
   return printifyRequest(`${API}/catalog/blueprints/${blueprintId}.json`, { token });
 }
 
+// Sort a product into a shop section from its blank (Printify blueprint).
+//   "clothing" — tees, hoodies, hats … (tax-exempt clothing in PA)
+//   "print"    — posters, art prints, canvas (taxable)
+//   "other"    — anything else (mugs, stickers …): listed with clothing, taxed as general goods
+// To force a product into a section, add its ID to scripts/categories.json.
+let categoryOverrides = {};
+try {
+  categoryOverrides = require("../categories.json").overrides || {};
+} catch (e) {
+  categoryOverrides = {};
+}
+
+const APPAREL = /\b(tees?|t-shirts?|shirts?|hoodies?|sweatshirts?|crewnecks?|zip|jackets?|tanks?|joggers?|sweatpants|pants|shorts|socks?|hats?|caps?|beanies?|snapbacks?|truckers?|bucket|visors?|polos?|longsleeve|long sleeve|onesies?|bodysuits?)\b/i;
+const PRINT = /\b(posters?|prints?|canvas(es)?|framed|frames?|wall art|art paper|photo paper|giclee|giclée|lithographs?)\b/i;
+
+function classifyBlueprint(bp, productId) {
+  if (productId && categoryOverrides[productId]) return categoryOverrides[productId];
+  const text = bp ? `${bp.title || ""} ${bp.model || ""}` : "";
+  if (APPAREL.test(text)) return "clothing";
+  if (PRINT.test(text)) return "print";
+  return "other";
+}
+
+const blueprintCache = {};
+async function fetchBlueprintCached({ token, blueprintId }) {
+  if (!blueprintId) return null;
+  if (!blueprintCache[blueprintId]) {
+    blueprintCache[blueprintId] = fetchBlueprint({ token, blueprintId }).catch(() => null);
+  }
+  return blueprintCache[blueprintId];
+}
+
 async function createOrder({ token, shopId, order }) {
   requireCreds({ token, shopId });
   return printifyRequest(`${API}/shops/${shopId}/orders.json`, { token, method: "POST", body: order });
@@ -186,6 +218,8 @@ module.exports = {
   fetchProducts,
   fetchProduct,
   fetchBlueprint,
+  fetchBlueprintCached,
+  classifyBlueprint,
   createOrder,
   sendToProduction,
   isSellable,

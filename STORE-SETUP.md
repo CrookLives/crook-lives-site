@@ -45,7 +45,13 @@ The /returns page sends requests through Netlify Forms — no extra account.
 - Netlify → Forms → Form notifications → add an email notification to Karz@crooklives.com so each request (with photos) lands in your inbox.
 - To handle a claim: open a Printify support ticket for that order with the buyer's photos (within 30 days of delivery). Printify reprints for free. If the buyer ticked "this is the replacement", refund that item from the payment in Stripe.
 
-## 6. Size charts
+## 6. Shop sections (clothing, prints, original art)
+- **/shop** shows all three sections; **/clothing**, **/prints** and **/art** list each one in full.
+- Printify products sort themselves by their blank: tees, hoodies and hats go to Clothing; posters, art prints and canvas go to Prints. Prints are taxed as general goods (taxable in PA); only real apparel is labeled clothing.
+- If a product lands in the wrong section, add `"<printify product id>": "print"` (or `"clothing"`) to `scripts/categories.json`.
+- Prints count toward the $125 free-shipping line, same as clothing.
+
+## 6b. Size charts
 Every product page shows a size section, built from `scripts/size-charts.json`:
 - Products made on a **Gildan 5000 tee**, **Gildan 18500 hoodie** or **Gildan SF500 hoodie** get the exact chart automatically (the build looks up each product's blank in Printify).
 - Hats and other one-size items show "One size fits most".

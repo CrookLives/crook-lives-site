@@ -79,10 +79,13 @@ async function priceClothing(items) {
     const qty = Math.min(config.MAX_QTY_PER_ITEM, Math.max(1, parseInt(item.qty, 10) || 1));
     const images = (p.images || []).filter((img) => (img.variant_ids || []).includes(v.id));
     const img = (images.find((i) => i.is_default) || images[0] || (p.images || [])[0] || {}).src;
+    const bp = await printify.fetchBlueprintCached({ token, blueprintId: p.blueprint_id });
+    const category = printify.classifyBlueprint(bp, p.id);
     lines.push({
       productId: p.id,
       variantId: v.id,
       qty,
+      category,
       unitCents: v.price,
       name: `${p.title.trim()} — ${variantLabel(p, v)}`.slice(0, 250),
       image: img
@@ -224,7 +227,7 @@ exports.handler = async function (event) {
     const shippingTotal = clothingShip + artShip + artInsurance;
 
     const parts = [];
-    if (clothing.lines.length) parts.push(clothingShip ? `Clothing flat ${money(clothingShip)}` : "Clothing FREE");
+    if (clothing.lines.length) parts.push(clothingShip ? `Flat ${money(clothingShip)}` : "Free shipping");
     if (artResult.lines.length) parts.push(`UPS Ground for art ${money(artShip)}`);
     if (artInsurance) parts.push(`insurance ${money(artInsurance)}`);
     const shippingName = parts.join(" + ").slice(0, 100) || "Shipping";
@@ -240,7 +243,9 @@ exports.handler = async function (event) {
           product_data: {
             name: l.name,
             images: l.image ? [l.image] : undefined,
-            tax_code: config.TAX_CODE_CLOTHING
+            // Only real apparel is labeled clothing (tax-exempt in PA); prints and
+            // anything we can't identify are taxed as general goods.
+            tax_code: l.category === "clothing" ? config.TAX_CODE_CLOTHING : config.TAX_CODE_GENERAL
           }
         }
       })),
